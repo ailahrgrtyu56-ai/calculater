@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniMath Studio — Workspace Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hub.css') }}">
+</head>
+<body class="hub-body">
+
+    <!-- Golden Ratio Room Architecture: 38.2% Deep Purple / 61.8% Pure White -->
+    <div class="hub-room" aria-hidden="true">
+        <div class="hub-wall-purple"></div>
+        <div class="hub-wall-white"></div>
+        <div class="hub-seam"></div>
+        <div class="hub-floor"></div>
+        <div class="hub-ambient-ceiling"></div>
+        <div class="hub-cursor-light" id="cursor-light"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="hub-topbar">
+        <a href="{{ url_for('home') }}" class="hub-back-btn">
+            <span class="back-arrow">←</span>
+            <span>Entrance</span>
+        </a>
+
+        <div class="hub-brand">
+            <span class="brand-dot"></span>
+            <span class="brand-name">OmniMath <strong>Studio</strong></span>
+        </div>
+
+        <div class="hub-ratio-badge" title="Golden Ratio Workspace">φ 1.618</div>
+    </header>
+
+    <!-- Main 2.5D Stage -->
+    <main class="hub-stage">
+        <section class="hub-header">
+            <p class="hub-eyebrow">WORKSPACE HUB</p>
+            <h1 class="hub-title">Choose Your Mathematical Engine</h1>
+            <p class="hub-subtitle">Select a module below — OmniBot will take you right inside.</p>
+        </section>
+
+        <!-- 2x2 Golden Ratio Floating Cards Grid -->
+        <section class="hub-grid" id="hub-grid">
+
+            <!-- Card 1: Basic Calculator -->
+            <div class="card-slot">
+                <div class="card-floor-shadow"></div>
+                <button
+                    type="button"
+                    class="hub-card"
+                    data-href="{{ url_for('basic_calculator') }}"
+                    data-bot-line="Quick & Scientific Math!"
+                    data-accent="#6d28d9"
+                >
+                    <span class="card-specular"></span>
+                    <span class="card-portal-ring"></span>
+                    <div class="card-top">
+                        <div class="card-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="2" width="16" height="20" rx="3"></rect>
+                                <line x1="8" y1="6" x2="16" y2="6"></line>
+                                <circle cx="8.5" cy="11.5" r="1"></circle>
+                                <circle cx="12" cy="11.5" r="1"></circle>
+                                <circle cx="15.5" cy="11.5" r="1"></circle>
+                                <circle cx="8.5" cy="15.5" r="1"></circle>
+                                <circle cx="12" cy="15.5" r="1"></circle>
+                                <line x1="15.5" y1="14.5" x2="15.5" y2="17.5"></line>
+                            </svg>
+                        </div>
+                        <span class="card-index">01</span>
+                    </div>
+                    <div class="card-content">
+                        <h2>Basic Calculator</h2>
+                        <p>Arithmetic, trigonometry, powers, logarithms & history log.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="card-tag">Standard · Scientific</span>
+                        <span class="card-go">Enter →</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Card 2: Integration -->
+            <div class="card-slot">
+                <div class="card-floor-shadow"></div>
+                <button
+                    type="button"
+                    class="hub-card"
+                    data-href="{{ url_for('integration_tool') }}"
+                    data-bot-line="Integrals & Area!"
+                    data-accent="#7c3aed"
+                >
+                    <span class="card-specular"></span>
+                    <span class="card-portal-ring"></span>
+                    <div class="card-top">
+                        <div class="card-icon-box">
+                            <span class="math-glyph">∫</span>
+                        </div>
+                        <span class="card-index">02</span>
+                    </div>
+                    <div class="card-content">
+                        <h2>Integration</h2>
+                        <p>Definite & indefinite integrals, antiderivatives & area under curves.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="card-tag">Symbolic · SymPy</span>
+                        <span class="card-go">Enter →</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Card 3: Differentiation -->
+            <div class="card-slot">
+                <div class="card-floor-shadow"></div>
+                <button
+                    type="button"
+                    class="hub-card"
+                    data-href="{{ url_for('differentiation_tool') }}"
+                    data-bot-line="Slopes & Derivatives!"
+                    data-accent="#5b21b6"
+                >
+                    <span class="card-specular"></span>
+                    <span class="card-portal-ring"></span>
+                    <div class="card-top">
+                        <div class="card-icon-box">
+                            <span class="math-glyph math-glyph-sm">d/dx</span>
+                        </div>
+                        <span class="card-index">03</span>
+                    </div>
+                    <div class="card-content">
+                        <h2>Differentiation</h2>
+                        <p>First, higher-order & partial derivatives with tangent equations.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="card-tag">Rates · Tangents</span>
+                        <span class="card-go">Enter →</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Card 4: GeoGebra Studio -->
+            <div class="card-slot">
+                <div class="card-floor-shadow"></div>
+                <button
+                    type="button"
+                    class="hub-card"
+                    data-href="{{ url_for('geogebra_studio') }}"
+                    data-bot-line="2D, 3D & Traces!"
+                    data-accent="#4c1d95"
+                >
+                    <span class="card-specular"></span>
+                    <span class="card-portal-ring"></span>
+                    <div class="card-top">
+                        <div class="card-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                                <polyline points="3 7 12 12 21 7"></polyline>
+                                <line x1="12" y1="12" x2="12" y2="22"></line>
+                            </svg>
+                        </div>
+                        <span class="card-index">04</span>
+                    </div>
+                    <div class="card-content">
+                        <h2>GeoGebra Studio</h2>
+                        <p>Plot 2D curves, 3D quadric surfaces, cross-sections & coordinate traces.</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="card-tag">2D · 3D · Traces</span>
+                        <span class="card-go">Enter →</span>
+                    </div>
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 2.5D Standing Interactive Bot Companion -->
+    <div id="omni-bot-actor" class="omni-bot-actor" aria-hidden="true">
+        <div class="bot-speech" id="bot-speech">Pick a module!</div>
+        <div class="bot-body-wrap" id="bot-body-wrap">
+            <svg class="bot-svg" viewBox="0 0 80 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Antenna -->
+                <line x1="40" y1="16" x2="40" y2="7" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/>
+                <circle class="bot-antenna-tip" cx="40" cy="6" r="4.5" fill="#a78bfa"/>
+                <!-- Floating Hands -->
+                <circle class="bot-hand left-hand" cx="11" cy="54" r="6" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+                <circle class="bot-hand right-hand" cx="69" cy="54" r="6" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+                <!-- Main Head/Torso Shell (2.5D depth shadow at bottom) -->
+                <rect x="16" y="18" width="48" height="52" rx="20" fill="#d8ccf0"/>
+                <rect x="16" y="15" width="48" height="49" rx="19" fill="#ffffff" stroke="#3b1866" stroke-width="2.8"/>
+                <!-- Visor Screen -->
+                <rect x="23" y="25" width="34" height="22" rx="10" fill="#220e3d"/>
+                <!-- Expressive Eyes (move via JS) -->
+                <g id="bot-eyes">
+                    <ellipse class="bot-eye" cx="33" cy="36" rx="3.4" ry="4.4" fill="#c4b5fd"/>
+                    <ellipse class="bot-eye" cx="47" cy="36" rx="3.4" ry="4.4" fill="#c4b5fd"/>
+                </g>
+                <!-- Subtle Smile / Chest Light -->
+                <rect x="33" y="53" width="14" height="4" rx="2" fill="#7c3aed" opacity="0.85"/>
+                <!-- Cute Floating Feet -->
+                <ellipse class="bot-foot left-foot" cx="30" cy="76" rx="7" ry="4.5" fill="#3b1866"/>
+                <ellipse class="bot-foot right-foot" cx="50" cy="76" rx="7" ry="4.5" fill="#3b1866"/>
+            </svg>
+        </div>
+        <div class="bot-floor-shadow"></div>
+    </div>
+
+    <!-- Portal Transition Overlay -->
+    <div id="portal-overlay" class="portal-overlay" aria-hidden="true"></div>
+
+    <!-- Side Chatbot Toggle Button (Same as Landing Page) -->
+    <button id="chat-toggle-btn" class="chat-toggle-btn" type="button" aria-label="Open Assistant">
+        <svg class="chat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+            <circle cx="12" cy="10" r="1" fill="currentColor"></circle>
+            <circle cx="15" cy="10" r="1" fill="currentColor"></circle>
+        </svg>
+    </button>
+
+    <!-- Side Interactive Chatbot Panel -->
+    <aside id="chatbot-panel" class="chatbot-panel hidden" aria-hidden="true">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <span class="status-dot"></span>
+                <div>
+                    <h3>OmniMath Assistant</h3>
+                    <small>Workspace Guide</small>
+                </div>
+            </div>
+            <button id="chat-close-btn" class="chat-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+        <div id="chat-quick-menu" class="chat-quick-menu"></div>
+
+        <form id="chat-form" class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type option (1-5) or ask..." autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </aside>
+
+    <script src="{{ url_for('static', filename='js/hub.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

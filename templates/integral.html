@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integration Lab — OmniMath Studio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/integral.css') }}">
+</head>
+<body class="int-body">
+
+    <!-- Curved Purple-to-White Backdrop + Clean Spacetime Lattice -->
+    <div class="spacetime-stage" aria-hidden="true">
+        <div class="curved-backdrop">
+            <svg class="curved-horizon-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="purpleWaveFill" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="#1e0b3b"/>
+                        <stop offset="48%" stop-color="#3b1866"/>
+                        <stop offset="82%" stop-color="#6d28d9"/>
+                        <stop offset="100%" stop-color="#8b5cf6"/>
+                    </linearGradient>
+                    <linearGradient id="purpleFeatherGlow" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                        <stop offset="60%" stop-color="#a78bfa" stop-opacity="0.24"/>
+                        <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.16"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 0,0 L 1440,0 L 1440,515 C 1130,525 890,465 620,335 C 365,212 175,112 0,38 Z" fill="url(#purpleFeatherGlow)"/>
+                <path d="M 0,0 L 1440,0 L 1440,475 C 1140,485 900,425 630,295 C 375,172 180,76 0,8 Z" fill="url(#purpleWaveFill)"/>
+            </svg>
+        </div>
+        <canvas id="spacetime-canvas"></canvas>
+    </div>
+
+    <!-- Frosted Glass Top Navigation Bar -->
+    <header class="int-topbar">
+        <a href="{{ url_for('calculator') }}" class="glass-nav-btn">
+            <span aria-hidden="true">←</span>
+            <span>Workspace Hub</span>
+        </a>
+
+        <div class="glass-brand-pill">
+            <span class="brand-pulse"></span>
+            <strong>OmniMath Studio</strong>
+            <span class="brand-sep">·</span>
+            <span>Integration Lab</span>
+        </div>
+
+        <span class="engine-badge">Calc 1 · 2 · 3</span>
+    </header>
+
+    <!-- Main 3-Block Vertical Studio Container -->
+    <main class="int-studio-container">
+
+        <!-- =====================================================
+             BLOCK 1: CLEAN & STREAMLINED INTEGRAL COMPOSER
+        ====================================================== -->
+        <section class="studio-block composer-block" aria-label="Integral Equation Composer">
+            <div class="block-header">
+                <div class="block-title-group">
+                    <span class="block-step-tag">01</span>
+                    <div>
+                        <h1>Integral Composer</h1>
+                        <p>Type any function, pick limits if needed, and compute its exact integral.</p>
+                    </div>
+                </div>
+
+                <!-- Clean Core Mode Switcher + Applications Dropdown -->
+                <div class="mode-controls-bar">
+                    <div class="mode-tabs" role="tablist" aria-label="Integral Type">
+                        <button type="button" class="mode-tab is-active" data-mode="indefinite">Indefinite ∫</button>
+                        <button type="button" class="mode-tab" data-mode="definite">Definite ∫ₐᵇ</button>
+                        <button type="button" class="mode-tab" data-mode="improper">Improper ∫^∞</button>
+                        <button type="button" class="mode-tab" data-mode="double">Double ∬</button>
+                        <button type="button" class="mode-tab" data-mode="triple">Triple ∭</button>
+                    </div>
+
+                    <select id="app-mode-select" class="app-mode-select" aria-label="Calculus Applications">
+                        <option value="">Applications ▾</option>
+                        <option value="area_between">Area Between 2 Curves</option>
+                        <option value="arc_length">Arc Length (L)</option>
+                        <option value="volume_disk">Volume: Disk Method</option>
+                        <option value="volume_shell">Volume: Shell Method</option>
+                        <option value="average_value">Average Value f_avg</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Unified Equation Card (Live Math Ribbon + Inputs) -->
+            <div class="unified-equation-card">
+                <div class="live-ribbon">
+                    <span class="ribbon-tag" id="mode-caption-badge">INDEFINITE INTEGRAL</span>
+                    <div class="live-math-render" id="live-preview-math"></div>
+                </div>
+
+                <div class="equation-workbench">
+                    <!-- Dynamic Limits Columns -->
+                    <div class="bounds-group is-hidden" id="bounds-v3-group">
+                        <label class="bound-label">Outer (<span id="lbl-v3">z</span>)</label>
+                        <input type="text" class="bound-input" id="limit-f" value="1" placeholder="Upper">
+                        <input type="text" class="bound-input" id="limit-e" value="0" placeholder="Lower">
+                    </div>
+
+                    <div class="bounds-group is-hidden" id="bounds-v2-group">
+                        <label class="bound-label">Middle (<span id="lbl-v2">y</span>)</label>
+                        <input type="text" class="bound-input" id="limit-d" value="1" placeholder="Upper">
+                        <input type="text" class="bound-input" id="limit-c" value="0" placeholder="Lower">
+                    </div>
+
+                    <div class="bounds-group is-hidden" id="bounds-v1-group">
+                        <label class="bound-label">Bounds (<span id="lbl-v1">x</span>)</label>
+                        <input type="text" class="bound-input" id="limit-b" value="1" placeholder="Upper">
+                        <input type="text" class="bound-input" id="limit-a" value="0" placeholder="Lower">
+                    </div>
+
+                    <!-- Primary Function Input -->
+                    <div class="integrand-field-wrap">
+                        <div class="integrand-input-shell">
+                            <span class="integral-glyph-prefix" id="integral-prefix-glyph">∫</span>
+                            <input
+                                type="text"
+                                id="integrand-input"
+                                class="integrand-input"
+                                value="e^(-y)"
+                                placeholder="Enter f(x), e.g., e^(-y), x*sin(x), sqrt(1 - x^2)"
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+                            <button type="button" class="input-clear-x" id="clear-expr-btn" title="Clear function">✕</button>
+                        </div>
+
+                        <!-- Optional Second Function g(x) for Area Between Curves -->
+                        <div class="integrand-input-shell second-fn-shell is-hidden" id="second-fn-shell">
+                            <span class="second-fn-tag">g(x) =</span>
+                            <input
+                                type="text"
+                                id="integrand-g-input"
+                                class="integrand-input"
+                                value="x^2"
+                                placeholder="Second curve g(x), e.g., x^2"
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Differentials Selector -->
+                    <div class="differentials-group">
+                        <div class="diff-box">
+                            <select id="var-primary" class="var-select" aria-label="Primary Variable">
+                                <option value="x">dx</option>
+                                <option value="y" selected>dy</option>
+                                <option value="z">dz</option>
+                                <option value="t">dt</option>
+                                <option value="r">dr</option>
+                                <option value="theta">dθ</option>
+                                <option value="rho">dρ</option>
+                                <option value="u">du</option>
+                            </select>
+                        </div>
+
+                        <div class="diff-box is-hidden" id="diff-v2-box">
+                            <select id="var-secondary" class="var-select" aria-label="Secondary Variable">
+                                <option value="y" selected>dy</option>
+                                <option value="x">dx</option>
+                                <option value="z">dz</option>
+                                <option value="theta">dθ</option>
+                                <option value="phi">dφ</option>
+                            </select>
+                        </div>
+
+                        <div class="diff-box is-hidden" id="diff-v3-box">
+                            <select id="var-tertiary" class="var-select" aria-label="Tertiary Variable">
+                                <option value="z" selected>dz</option>
+                                <option value="y">dy</option>
+                                <option value="x">dx</option>
+                                <option value="theta">dθ</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact 1-Row Quick Math Bar + Expandable Full Keyboard -->
+            <div class="compact-keypad-bar">
+                <div class="quick-keys-row">
+                    <button type="button" class="m-key m-key-accent" data-insert="e^()" data-offset="-1">eˣ</button>
+                    <button type="button" class="m-key" data-insert="sqrt()" data-offset="-1">√□</button>
+                    <button type="button" class="m-key" data-insert="^()" data-offset="-1">xⁿ</button>
+                    <button type="button" class="m-key" data-insert="sin()" data-offset="-1">sin</button>
+                    <button type="button" class="m-key" data-insert="cos()" data-offset="-1">cos</button>
+                    <button type="button" class="m-key" data-insert="ln()" data-offset="-1">ln</button>
+                    <button type="button" class="m-key" data-insert="pi">π</button>
+                    <button type="button" class="m-key" data-insert="oo">∞</button>
+                    <button type="button" class="m-key m-key-warn" data-action="backspace">⌫</button>
+                </div>
+
+                <div class="keypad-right-tools">
+                    <button type="button" class="toggle-drawer-btn" id="toggle-kb-btn">More Symbols ▾</button>
+                    <button type="button" class="toggle-drawer-btn" id="toggle-presets-btn">Examples ▾</button>
+                </div>
+            </div>
+
+            <!-- Collapsible Full Symbolic Math Keyboard -->
+            <div class="math-keyboard-drawer is-hidden" id="math-keyboard-drawer">
+                <div class="kb-tabs">
+                    <button type="button" class="kb-tab is-active" data-kb-tab="basic">Algebra &amp; Roots</button>
+                    <button type="button" class="kb-tab" data-kb-tab="trig">Trig &amp; Inverse</button>
+                    <button type="button" class="kb-tab" data-kb-tab="log">Hyperbolic &amp; Log</button>
+                    <button type="button" class="kb-tab" data-kb-tab="calc3">Calc 3 Jacobians</button>
+                </div>
+
+                <div class="kb-grid" data-kb-panel="basic">
+                    <button type="button" class="m-key" data-insert="x">x</button>
+                    <button type="button" class="m-key" data-insert="y">y</button>
+                    <button type="button" class="m-key" data-insert="z">z</button>
+                    <button type="button" class="m-key" data-insert="t">t</button>
+                    <button type="button" class="m-key m-key-accent" data-insert="e^(-y)">e⁻ʸ</button>
+                    <button type="button" class="m-key" data-insert="^2">x²</button>
+                    <button type="button" class="m-key" data-insert="root(3, )" data-offset="-1">∛□</button>
+                    <button type="button" class="m-key" data-insert="()/()" data-offset="-4">a/b</button>
+                    <button type="button" class="m-key" data-insert="||" data-offset="-1">|x|</button>
+                    <button type="button" class="m-key" data-insert="()" data-offset="-1">( )</button>
+                </div>
+
+                <div class="kb-grid is-hidden" data-kb-panel="trig">
+                    <button type="button" class="m-key" data-insert="tan()" data-offset="-1">tan</button>
+                    <button type="button" class="m-key" data-insert="sec()" data-offset="-1">sec</button>
+                    <button type="button" class="m-key" data-insert="csc()" data-offset="-1">csc</button>
+                    <button type="button" class="m-key" data-insert="cot()" data-offset="-1">cot</button>
+                    <button type="button" class="m-key" data-insert="sin^2()" data-offset="-1">sin²</button>
+                    <button type="button" class="m-key" data-insert="cos^2()" data-offset="-1">cos²</button>
+                    <button type="button" class="m-key m-key-accent" data-insert="arcsin()" data-offset="-1">sin⁻¹</button>
+                    <button type="button" class="m-key m-key-accent" data-insert="arctan()" data-offset="-1">tan⁻¹</button>
+                    <button type="button" class="m-key" data-insert="theta">θ</button>
+                    <button type="button" class="m-key" data-insert="phi">φ</button>
+                </div>
+
+                <div class="kb-grid is-hidden" data-kb-panel="log">
+                    <button type="button" class="m-key m-key-accent" data-insert="log10()" data-offset="-1">log₁₀</button>
+                    <button type="button" class="m-key" data-insert="log(, )" data-offset="-3">log_b</button>
+                    <button type="button" class="m-key" data-insert="sinh()" data-offset="-1">sinh</button>
+                    <button type="button" class="m-key" data-insert="cosh()" data-offset="-1">cosh</button>
+                    <button type="button" class="m-key" data-insert="tanh()" data-offset="-1">tanh</button>
+                    <button type="button" class="m-key" data-insert="sech()" data-offset="-1">sech</button>
+                    <button type="button" class="m-key m-key-accent" data-insert="-oo">−∞</button>
+                    <button type="button" class="m-key" data-insert="e^(-x^2)">e⁻ˣ²</button>
+                    <button type="button" class="m-key" data-insert="1/(1 + x^2)">1/(1+x²)</button>
+                    <button type="button" class="m-key" data-insert="1/sqrt(1 - x^2)">1/√(1−x²)</button>
+                </div>
+
+                <div class="kb-grid kb-grid-wide is-hidden" data-kb-panel="calc3">
+                    <button type="button" class="m-key m-key-accent" data-insert="r * ()" data-offset="-1">Polar Jacobian: r·f(r,θ)</button>
+                    <button type="button" class="m-key m-key-accent" data-insert="rho^2 * sin(phi) * ()" data-offset="-1">Spherical: ρ²sin(φ)·f</button>
+                    <button type="button" class="m-key" data-insert="sqrt(1 - x^2)">Semicircle √(1 − x²)</button>
+                    <button type="button" class="m-key" data-insert="sqrt(x^2 + y^2)">Radius √(x² + y²)</button>
+                </div>
+            </div>
+
+            <!-- Collapsible Curriculum Presets Drawer -->
+            <div class="presets-drawer is-hidden" id="presets-drawer">
+                <button type="button" class="example-chip" data-mode="indefinite" data-expr="e^(-y)" data-v1="y">Calc 1 · ∫ e⁻ʸ dy</button>
+                <button type="button" class="example-chip" data-mode="indefinite" data-expr="x^2 * e^(-x)" data-v1="x">Calc 2 · By Parts (x²e⁻ˣ)</button>
+                <button type="button" class="example-chip" data-mode="indefinite" data-expr="1/sqrt(9 - x^2)" data-v1="x">Calc 2 · Trig Sub 1/√(9−x²)</button>
+                <button type="button" class="example-chip" data-mode="improper" data-expr="e^(-x^2)" data-v1="x" data-a="-oo" data-b="oo">Calc 2 · Gaussian ∫₋∞^∞ e⁻ˣ²</button>
+                <button type="button" class="example-chip" data-mode="area_between" data-expr="x + 2" data-g="x^2" data-v1="x" data-a="-1" data-b="2">App · Area Between Curves</button>
+                <button type="button" class="example-chip" data-mode="double" data-expr="r^2 * sin(theta)" data-v1="r" data-v2="theta" data-a="0" data-b="2" data-c="0" data-d="pi">Calc 3 · Polar ∬ r²sin(θ)</button>
+                <button type="button" class="example-chip" data-mode="triple" data-expr="x * y * z" data-v1="x" data-v2="y" data-v3="z" data-a="0" data-b="1" data-c="0" data-d="2" data-e="0" data-f="3">Calc 3 · Triple ∭ xyz</button>
+            </div>
+
+            <!-- Action Submit Bar -->
+            <div class="composer-footer">
+                <div class="error-banner is-hidden" id="error-banner" role="alert"></div>
+                <button type="button" class="solve-primary-btn" id="solve-btn">
+                    <span class="solve-icon">∫</span>
+                    <span id="solve-btn-text">Evaluate Integral</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             BLOCK 2: EXACT RESULT & AREA VISUALIZATION BLOCK
+        ====================================================== -->
+        <section class="studio-block result-block is-hidden" id="result-block" aria-live="polite">
+            <div class="result-top-bar">
+                <div class="result-badges">
+                    <span class="block-step-tag">02</span>
+                    <span class="res-badge verified-badge" id="verified-badge">✓ Verified by Differentiation</span>
+                    <span class="res-badge conv-badge is-hidden" id="convergence-badge">Convergent</span>
+                </div>
+
+                <div class="result-copy-actions">
+                    <button type="button" class="mini-pill-btn" id="open-geogebra-btn" title="Send function to GeoGebra Studio">GeoGebra ↗</button>
+                    <button type="button" class="mini-pill-btn" id="copy-latex-btn">Copy LaTeX</button>
+                    <button type="button" class="mini-pill-btn" id="copy-text-btn">Copy Text</button>
+                </div>
+            </div>
+
+            <div class="result-showcase-grid">
+                <div class="result-math-card">
+                    <span class="result-eyebrow">EXACT SYMBOLIC SOLUTION</span>
+                    <div class="result-problem-line" id="result-problem-render"></div>
+                    <div class="result-answer-line" id="result-answer-render"></div>
+                    <div class="result-approx-line is-hidden" id="result-approx-line">
+                        Numeric Approximation: <strong id="result-approx-val"></strong>
+                    </div>
+                </div>
+
+                <!-- Interactive 1D / Dual-Curve Area Visualizer -->
+                <div class="area-plot-card is-hidden" id="area-plot-card">
+                    <div class="plot-card-header">
+                        <span>AREA &amp; CURVE VISUALIZER</span>
+                        <small id="plot-domain-label"></small>
+                    </div>
+                    <svg id="area-plot-svg" viewBox="0 0 360 190" class="area-plot-svg" aria-label="Area under curve plot"></svg>
+                </div>
+            </div>
+
+            <!-- Hero Button to Launch Kinetic Derivation Theatre -->
+            <div class="derivation-launch-bar">
+                <div class="launch-hint">
+                    <strong>See how this integral transforms step by step</strong>
+                    <span>Watch substitutions, parts, and limits animate live.</span>
+                </div>
+                <button type="button" class="animate-steps-cta" id="animate-steps-btn">
+                    <span class="cta-spark">✦</span>
+                    <span>Animate Derivation Steps</span>
+                    <span class="cta-count" id="steps-count-pill">0 Steps</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             BLOCK 3: KINETIC DERIVATION THEATRE (ANIMATED STEPS)
+        ====================================================== -->
+        <section class="studio-block derivation-theatre is-hidden" id="derivation-theatre" aria-label="Animated Derivation Steps">
+            <div class="theatre-header">
+                <div class="theatre-title-wrap">
+                    <span class="block-step-tag">03</span>
+                    <div>
+                        <h2>Animated Derivation Theatre</h2>
+                        <p id="theatre-subtitle">Watch each calculus rule transform the integral in sequence</p>
+                    </div>
+                </div>
+
+                <div class="theatre-controls">
+                    <button type="button" class="ctrl-btn" id="step-prev-btn" title="Previous Step">← Prev</button>
+                    <button type="button" class="ctrl-btn ctrl-play" id="step-play-btn" title="Auto-play all steps">▶ Replay</button>
+                    <button type="button" class="ctrl-btn" id="step-next-btn" title="Next Step">Next →</button>
+                    <button type="button" class="ctrl-close-btn" id="close-theatre-btn" title="Collapse Steps">✕</button>
+                </div>
+            </div>
+
+            <!-- Live Kinetic Equation Morph Stage -->
+            <div class="kinetic-morph-stage" id="kinetic-morph-stage">
+                <div class="morph-top-meta">
+                    <span class="morph-badge" id="morph-rule-badge">RULE</span>
+                    <span class="theatre-step-counter" id="step-counter">Step 1 of 1</span>
+                </div>
+                <h3 class="morph-step-title" id="morph-step-title">Step Title</h3>
+                <div class="morph-math-canvas" id="morph-math-canvas"></div>
+                <div class="theatre-progress-track">
+                    <div class="theatre-progress-fill" id="step-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Animated Cards Timeline -->
+            <div class="derivation-timeline" id="derivation-timeline"></div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         2.5D Side Dimensional Portal & OmniBot Carrying Chat Icon
+    ========================================================== -->
+    <div class="omni-stage" id="omni-stage">
+        <!-- Side Portal Doorway -->
+        <div class="omni-portal" id="omni-portal" aria-hidden="true">
+            <div class="portal-light-beam"></div>
+            <div class="portal-frame">
+                <div class="portal-core"></div>
+                <div class="portal-door"></div>
+            </div>
+        </div>
+
+        <!-- OmniBot Actor -->
+        <div
+            class="omnibot-actor"
+            id="omnibot-actor"
+            role="button"
+            tabindex="0"
+            title="Click OmniBot for an integration tip!"
+            aria-label="OmniBot Interactive Assistant"
+        >
+            <div class="omnibot-speech" id="omnibot-speech" role="status" aria-live="polite"></div>
+            <div class="omnibot-rig">
+                <svg viewBox="0 0 96 96" class="omnibot-svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hubBotShell" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#ede9fe"/>
+                        </linearGradient>
+                        <linearGradient id="hubBotVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2e1065"/>
+                            <stop offset="100%" stop-color="#170736"/>
+                        </linearGradient>
+                        <radialGradient id="hubBotAura" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                            <stop offset="70%" stop-color="#8b5cf6" stop-opacity="0.12"/>
+                            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="48" cy="89" rx="23" ry="5.5" fill="url(#hubBotAura)"/>
+                    <line x1="48" y1="15" x2="48" y2="6.5" stroke="#4c1d95" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="48" cy="5.5" r="4.5" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5"/>
+                    <rect x="29" y="57" width="38" height="22" rx="10" fill="url(#hubBotShell)" stroke="#4c1d95" stroke-width="2.4"/>
+                    <circle cx="48" cy="68" r="4.6" fill="#6d28d9"/>
+                    <rect x="19" y="14" width="58" height="43" rx="15" fill="url(#hubBotShell)" stroke="#4c1d95" stroke-width="2.5"/>
+                    <rect x="12" y="27" width="7" height="16" rx="3.5" fill="#5b21b6" stroke="#4c1d95" stroke-width="1.5"/>
+                    <rect x="77" y="27" width="7" height="16" rx="3.5" fill="#5b21b6" stroke="#4c1d95" stroke-width="1.5"/>
+                    <rect x="26" y="22" width="44" height="27" rx="9.5" fill="url(#hubBotVisor)"/>
+
+                    <!-- Normal Eyes -->
+                    <g id="omni-eyes-normal" class="hbot-eyes-normal">
+                        <g class="hbot-eye-unit">
+                            <circle cx="39" cy="35.5" r="5" fill="#ffffff"/>
+                            <g id="omni-pupil-left">
+                                <circle cx="39" cy="35.5" r="2.3" fill="#240f42"/>
+                                <circle cx="39.8" cy="34.6" r="0.85" fill="#ffffff"/>
+                            </g>
+                        </g>
+                        <g class="hbot-eye-unit">
+                            <circle cx="57" cy="35.5" r="5" fill="#ffffff"/>
+                            <g id="omni-pupil-right">
+                                <circle cx="57" cy="35.5" r="2.3" fill="#240f42"/>
+                                <circle cx="57.8" cy="34.6" r="0.85" fill="#ffffff"/>
+                            </g>
+                        </g>
+                    </g>
+
+                    <!-- Happy Eyes -->
+                    <g class="hbot-eyes-happy">
+                        <path d="M 33.5 36.5 Q 39 30.5 44.5 36.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M 51.5 36.5 Q 57 30.5 62.5 36.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Error Eyes -->
+                    <g class="hbot-eyes-error">
+                        <path d="M 35 32 L 43 39 M 43 32 L 35 39" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M 53 32 L 61 39 M 61 32 L 53 39" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round"/>
+                    </g>
+
+                    <ellipse cx="22" cy="70" rx="7.5" ry="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="2.3"/>
+                    <ellipse cx="74" cy="70" rx="7.5" ry="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="2.3"/>
+                </svg>
+
+                <!-- Carried Chat Icon Prop (placed onto corner by OmniBot) -->
+                <div class="carried-chat-prop" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <line x1="8" y1="9" x2="16" y2="9"/>
+                        <line x1="8" y1="13" x2="13" y2="13"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="chat-toggle-btn is-pre-drop" id="chat-toggle-btn" aria-label="Open OmniBot Chat" title="Chat with OmniBot">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <line x1="8" y1="9" x2="16" y2="9"/>
+            <line x1="8" y1="13" x2="13" y2="13"/>
+        </svg>
+    </button>
+
+    <section class="chatbot-panel" id="chatbot-panel" aria-label="OmniBot Chat Window">
+        <div class="chat-panel-header">
+            <div class="chat-header-meta">
+                <span class="chat-live-dot"></span>
+                <div>
+                    <h3>OmniBot Assistant</h3>
+                    <small>Online · Calculus 1–3 Helper</small>
+                </div>
+            </div>
+            <button type="button" class="chat-close-btn" id="chat-close-btn" aria-label="Close Chat">✕</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg bot">
+                Welcome to Integration Lab! Enter any Calculus 1, 2, or 3 integral above and click Evaluate.
+            </div>
+        </div>
+        <form class="chat-input-form" id="chat-form" autocomplete="off">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask about u-sub, by parts, or Jacobians..." aria-label="Message">
+            <button type="submit" class="chat-send-btn" id="chat-send-btn" aria-label="Send">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </form>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/integral.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

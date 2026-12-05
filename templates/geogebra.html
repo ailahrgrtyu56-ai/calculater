@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoGebra 2D &amp; 3D Studio — OmniMath Studio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/geogebra.css') }}">
+</head>
+<body class="ggb-body">
+
+    <!-- Curved Purple-to-White Backdrop + Interactive Spacetime Lattice -->
+    <div class="spacetime-stage" aria-hidden="true">
+        <div class="curved-backdrop">
+            <svg class="curved-horizon-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="purpleWaveFill" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="#1e0b3b"/>
+                        <stop offset="48%" stop-color="#3b1866"/>
+                        <stop offset="82%" stop-color="#6d28d9"/>
+                        <stop offset="100%" stop-color="#8b5cf6"/>
+                    </linearGradient>
+                    <linearGradient id="purpleFeatherGlow" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                        <stop offset="60%" stop-color="#a78bfa" stop-opacity="0.24"/>
+                        <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.16"/>
+                    </linearGradient>
+                </defs>
+                <path d="M 0,0 L 1440,0 L 1440,515 C 1130,525 890,465 620,335 C 365,212 175,112 0,38 Z" fill="url(#purpleFeatherGlow)"/>
+                <path d="M 0,0 L 1440,0 L 1440,475 C 1140,485 900,425 630,295 C 375,172 180,76 0,8 Z" fill="url(#purpleWaveFill)"/>
+            </svg>
+        </div>
+        <canvas id="spacetime-canvas"></canvas>
+    </div>
+
+    <!-- Frosted Glass Top Navigation Bar -->
+    <header class="ggb-topbar">
+        <a href="{{ url_for('calculator') }}" class="glass-nav-btn">
+            <span aria-hidden="true">←</span>
+            <span>Workspace Hub</span>
+        </a>
+
+        <div class="glass-brand-pill">
+            <span class="brand-pulse"></span>
+            <strong>OmniMath Studio</strong>
+            <span class="brand-sep">·</span>
+            <span>GeoGebra 2D &amp; 3D Studio</span>
+        </div>
+
+        <div class="topbar-right-badges">
+            <span class="golden-pill" title="Golden Ratio 1.618 : 1 Studio Layout">φ = 1.618</span>
+            <span class="engine-badge">2D · 3D · Traces</span>
+        </div>
+    </header>
+
+    <!-- Main Golden-Ratio (1.618 : 1) Dual-Pane Studio -->
+    <main class="ggb-golden-grid">
+
+        <!-- =====================================================
+             PRIMARY GOLDEN STAGE (1.618fr): 2D & 3D VIEWPORT
+        ====================================================== -->
+        <section class="studio-block ggb-stage-card" aria-label="Interactive 2D and 3D Viewport">
+            <div class="stage-toolbar">
+                <!-- 2D vs 3D Dimension Switcher -->
+                <div class="dim-switcher" role="tablist" aria-label="Graphing Dimension">
+                    <button type="button" class="dim-btn" data-dim="2d" id="btn-mode-2d">
+                        <span class="dim-icon">📐</span>
+                        <span>2D Graphing</span>
+                    </button>
+                    <button type="button" class="dim-btn is-active" data-dim="3d" id="btn-mode-3d">
+                        <span class="dim-icon">🧊</span>
+                        <span>3D Surfaces &amp; Solids</span>
+                    </button>
+                </div>
+
+                <!-- 3D Camera Angles & Orbit Controls -->
+                <div class="camera-controls" id="camera-controls-bar">
+                    <button type="button" class="cam-btn" id="view-iso-btn" title="3D Isometric View">3D Iso</button>
+                    <button type="button" class="cam-btn" id="view-xy-btn" title="Top View (xy-plane)">xy</button>
+                    <button type="button" class="cam-btn" id="view-xz-btn" title="Front View (xz-plane)">xz</button>
+                    <button type="button" class="cam-btn" id="view-yz-btn" title="Side View (yz-plane)">yz</button>
+                    <button type="button" class="cam-btn cam-orbit-btn" id="toggle-orbit-btn" title="Toggle Smooth 3D Auto-Rotation">⟳ Orbit</button>
+                </div>
+            </div>
+
+            <!-- Interactive GeoGebra & Fallback 3D Canvas Container -->
+            <div class="ggb-viewport-shell" id="ggb-viewport-shell">
+                <div class="ggb-loader" id="ggb-loader">
+                    <div class="orbital-spinner"></div>
+                    <span>Initializing 3D Geometric Engine...</span>
+                </div>
+
+                <div id="ggb-element" class="ggb-applet-host"></div>
+                <canvas id="ggb-fallback-canvas" class="ggb-fallback-canvas is-hidden"></canvas>
+            </div>
+
+            <!-- Gesture Guide & Snapshot Bar -->
+            <div class="stage-footer-bar">
+                <span class="gesture-hint" id="gesture-hint-text">
+                    🖱️ Drag: Rotate 360° · Scroll: Zoom · Right-Drag / 2-Finger: Pan
+                </span>
+                <div class="stage-footer-actions">
+                    <button type="button" class="mini-pill-btn" id="ggb-reset-view-btn">Reset Axes</button>
+                    <button type="button" class="mini-pill-btn" id="export-png-btn">📸 Save PNG</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SECONDARY GOLDEN WORKBENCH (1fr): EQUATIONS & TRACES
+        ====================================================== -->
+        <aside class="ggb-workbench-col">
+
+            <!-- CARD A: Equation & Quadric Surface Composer -->
+            <section class="studio-block ggb-composer-card" aria-label="Equation Plotter">
+                <div class="card-top-row">
+                    <div class="title-with-tag">
+                        <span class="block-step-tag">01</span>
+                        <div>
+                            <h2>Equation &amp; Surface Plotter</h2>
+                            <p id="composer-subtitle">Enter any 3D surface z = f(x,y) or implicit F(x,y,z) = c</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live KaTeX Preview Ribbon -->
+                <div class="live-ribbon">
+                    <span class="ribbon-tag" id="dim-status-badge">3D SURFACE</span>
+                    <div class="live-math-render" id="ggb-live-katex"></div>
+                </div>
+
+                <!-- Equation Input Box (Starts Empty for User Input) -->
+                <div class="ggb-input-shell">
+                    <input
+                        type="text"
+                        id="ggb-expr-input"
+                        class="ggb-expr-input"
+                        value=""
+                        placeholder="Type equation here, e.g. x^2/9 + y^2/4 + z^2/16 = 1"
+                        autocomplete="off"
+                        spellcheck="false"
+                    >
+                    <button type="button" class="input-clear-x" id="ggb-clear-input-btn" title="Clear input">✕</button>
+                </div>
+
+                <!-- Compact Quick Math Keys -->
+                <div class="quick-keys-row">
+                    <button type="button" class="m-key" data-insert="^2">²</button>
+                    <button type="button" class="m-key" data-insert="x^2">x²</button>
+                    <button type="button" class="m-key" data-insert="y^2">y²</button>
+                    <button type="button" class="m-key" data-insert="z^2">z²</button>
+                    <button type="button" class="m-key" data-insert="sqrt()" data-offset="-1">√</button>
+                    <button type="button" class="m-key" data-insert="sin()" data-offset="-1">sin</button>
+                    <button type="button" class="m-key" data-insert="cos()" data-offset="-1">cos</button>
+                    <button type="button" class="m-key" data-insert="e^()" data-offset="-1">eˣ</button>
+                    <button type="button" class="m-key" data-insert="pi">π</button>
+                    <button type="button" class="m-key" data-insert="=">=</button>
+                </div>
+
+                <!-- Plot / Layer / Clear Action Row -->
+                <div class="plot-actions-row">
+                    <button type="button" class="solve-primary-btn" id="ggb-plot-btn">
+                        <span id="ggb-plot-btn-text">✦ Plot Surface</span>
+                    </button>
+                    <button type="button" class="secondary-action-btn" id="ggb-add-layer-btn" title="Keep existing shapes and add this equation">+ Add Layer</button>
+                    <button type="button" class="warn-action-btn" id="ggb-clear-all-btn" title="Clear canvas">Clear</button>
+                </div>
+
+                <!-- Optional Quick Presets -->
+                <div class="presets-section">
+                    <div class="presets-header">
+                        <span id="presets-label">QUICK EXAMPLES (OPTIONAL)</span>
+                    </div>
+
+                    <!-- 3D Presets -->
+                    <div class="presets-chips-wrap" id="presets-3d-list">
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="x^2/9 + y^2/4 + z^2/16 = 1">Ellipsoid</button>
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="z = x^2/4 + y^2/9">Elliptic Paraboloid</button>
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="z = y^2/4 - x^2/4">Hyperbolic Paraboloid</button>
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="x^2/4 + y^2/4 - z^2/9 = 1">Hyperboloid (1 Sheet)</button>
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="z^2/4 - x^2/4 - y^2/4 = 1">Hyperboloid (2 Sheets)</button>
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="z^2 = x^2/4 + y^2/9">Elliptic Cone</button>
+                        <button type="button" class="preset-chip" data-dim="3d" data-expr="z = sin(sqrt(x^2 + y^2))">3D Ripple Wave</button>
+                    </div>
+
+                    <!-- 2D Presets -->
+                    <div class="presets-chips-wrap is-hidden" id="presets-2d-list">
+                        <button type="button" class="preset-chip" data-dim="2d" data-expr="x^2 + y^2 = 16">Circle (r = 4)</button>
+                        <button type="button" class="preset-chip" data-dim="2d" data-expr="x^2/25 + y^2/9 = 1">Ellipse</button>
+                        <button type="button" class="preset-chip" data-dim="2d" data-expr="x^2/9 - y^2/4 = 1">Hyperbola</button>
+                        <button type="button" class="preset-chip" data-dim="2d" data-expr="y = e^(-0.25*x) * cos(2*x)">Damped Oscillation</button>
+                        <button type="button" class="preset-chip" data-dim="2d" data-expr="y = x^3 - 3*x">Cubic Polynomial</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CARD B: Calc 3 Sections & Coordinate Traces Lab -->
+            <section class="studio-block ggb-traces-card" id="traces-lab-card" aria-label="3D Sections and Coordinate Traces">
+                <div class="card-top-row">
+                    <div class="title-with-tag">
+                        <span class="block-step-tag">02</span>
+                        <div>
+                            <h2>Sections &amp; Traces Inspector</h2>
+                            <p>Coordinate plane traces &amp; custom cross-section slicer</p>
+                        </div>
+                    </div>
+
+                    <button type="button" class="print-traces-btn" id="print-traces-btn" title="Print clean Sections & Traces sheet">
+                        🖨️ Print
+                    </button>
+                </div>
+
+                <!-- 3 Coordinate Traces (xy, xz, yz) -->
+                <div class="coord-traces-list" id="coord-traces-list">
+                    <div class="trace-item" data-trace="xy">
+                        <div class="trace-item-head">
+                            <span class="trace-plane-badge trace-xy">xy-Trace (z = 0)</span>
+                            <span class="trace-conic-tag" id="trace-xy-type">—</span>
+                            <button type="button" class="trace-eye-btn is-on" id="toggle-trace-xy" title="Show/Hide xy-trace in 3D">👁</button>
+                        </div>
+                        <div class="trace-eq-math" id="trace-xy-math">Plot a 3D surface above to inspect trace</div>
+                    </div>
+
+                    <div class="trace-item" data-trace="xz">
+                        <div class="trace-item-head">
+                            <span class="trace-plane-badge trace-xz">xz-Trace (y = 0)</span>
+                            <span class="trace-conic-tag" id="trace-xz-type">—</span>
+                            <button type="button" class="trace-eye-btn is-on" id="toggle-trace-xz" title="Show/Hide xz-trace in 3D">👁</button>
+                        </div>
+                        <div class="trace-eq-math" id="trace-xz-math">Plot a 3D surface above to inspect trace</div>
+                    </div>
+
+                    <div class="trace-item" data-trace="yz">
+                        <div class="trace-item-head">
+                            <span class="trace-plane-badge trace-yz">yz-Trace (x = 0)</span>
+                            <span class="trace-conic-tag" id="trace-yz-type">—</span>
+                            <button type="button" class="trace-eye-btn is-on" id="toggle-trace-yz" title="Show/Hide yz-trace in 3D">👁</button>
+                        </div>
+                        <div class="trace-eq-math" id="trace-yz-math">Plot a 3D surface above to inspect trace</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Cross-Section Slicer (User enters k directly!) -->
+                <div class="section-slicer-box">
+                    <div class="slicer-top-bar">
+                        <span class="slicer-title">CROSS-SECTION SLICER</span>
+                        <div class="slicer-plane-tabs">
+                            <button type="button" class="slice-axis-btn is-active" data-axis="z">z = k</button>
+                            <button type="button" class="slice-axis-btn" data-axis="y">y = k</button>
+                            <button type="button" class="slice-axis-btn" data-axis="x">x = k</button>
+                        </div>
+                    </div>
+
+                    <!-- Direct Number Input Box + Apply + Synced Slider -->
+                    <div class="slicer-input-row">
+                        <div class="k-direct-input-wrap">
+                            <label for="section-k-input" class="slice-eq-prefix" id="slice-axis-prefix">z =</label>
+                            <input
+                                type="number"
+                                id="section-k-input"
+                                class="section-k-num-input"
+                                step="0.25"
+                                value=""
+                                placeholder="Enter k"
+                            >
+                            <button type="button" id="apply-slice-btn" class="apply-slice-btn">Slice</button>
+                        </div>
+
+                        <label class="plane-toggle-lbl" title="Show cutting plane in 3D">
+                            <input type="checkbox" id="toggle-section-plane" checked>
+                            <span>3D Plane</span>
+                        </label>
+                    </div>
+
+                    <div class="slicer-slider-row">
+                        <input type="range" id="section-k-slider" min="-5" max="5" step="0.25" value="0" aria-label="Slice value k">
+                    </div>
+
+                    <!-- Output Box Below: Equation + Large 2D Cross-Section Shape Preview -->
+                    <div class="live-section-output">
+                        <div class="section-eq-header">
+                            <span class="sec-conic-badge" id="live-section-type">Waiting for Surface &amp; k</span>
+                            <div class="live-section-math" id="live-section-math"></div>
+                        </div>
+                        <canvas id="section-2d-canvas" width="280" height="150" class="section-2d-canvas" title="2D Cross-Section Profile"></canvas>
+                    </div>
+                </div>
+            </section>
+
+        </aside>
+    </main>
+
+    <!-- =========================================================
+         2.5D Side Dimensional Portal & OmniBot Carrying Chat Icon
+    ========================================================== -->
+    <div class="omni-stage" id="omni-stage">
+        <div class="omni-portal" id="omni-portal" aria-hidden="true">
+            <div class="portal-light-beam"></div>
+            <div class="portal-frame">
+                <div class="portal-core"></div>
+                <div class="portal-door"></div>
+            </div>
+        </div>
+
+        <div
+            class="omnibot-actor"
+            id="omnibot-actor"
+            role="button"
+            tabindex="0"
+            title="Click OmniBot for a 2D/3D GeoGebra tip!"
+            aria-label="OmniBot Interactive Assistant"
+        >
+            <div class="omnibot-speech" id="omnibot-speech" role="status" aria-live="polite"></div>
+            <div class="omnibot-rig">
+                <svg viewBox="0 0 96 96" class="omnibot-svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hubBotShell" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#ede9fe"/>
+                        </linearGradient>
+                        <linearGradient id="hubBotVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2e1065"/>
+                            <stop offset="100%" stop-color="#170736"/>
+                        </linearGradient>
+                        <radialGradient id="hubBotAura" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                            <stop offset="70%" stop-color="#8b5cf6" stop-opacity="0.12"/>
+                            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="48" cy="89" rx="23" ry="5.5" fill="url(#hubBotAura)"/>
+                    <line x1="48" y1="15" x2="48" y2="6.5" stroke="#4c1d95" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="48" cy="5.5" r="4.5" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5"/>
+                    <rect x="29" y="57" width="38" height="22" rx="10" fill="url(#hubBotShell)" stroke="#4c1d95" stroke-width="2.4"/>
+                    <circle cx="48" cy="68" r="4.6" fill="#6d28d9"/>
+                    <rect x="19" y="14" width="58" height="43" rx="15" fill="url(#hubBotShell)" stroke="#4c1d95" stroke-width="2.5"/>
+                    <rect x="12" y="27" width="7" height="16" rx="3.5" fill="#5b21b6" stroke="#4c1d95" stroke-width="1.5"/>
+                    <rect x="77" y="27" width="7" height="16" rx="3.5" fill="#5b21b6" stroke="#4c1d95" stroke-width="1.5"/>
+                    <rect x="26" y="22" width="44" height="27" rx="9.5" fill="url(#hubBotVisor)"/>
+
+                    <g id="omni-eyes-normal" class="hbot-eyes-normal">
+                        <g class="hbot-eye-unit">
+                            <circle cx="39" cy="35.5" r="5" fill="#ffffff"/>
+                            <g id="omni-pupil-left">
+                                <circle cx="39" cy="35.5" r="2.3" fill="#240f42"/>
+                                <circle cx="39.8" cy="34.6" r="0.85" fill="#ffffff"/>
+                            </g>
+                        </g>
+                        <g class="hbot-eye-unit">
+                            <circle cx="57" cy="35.5" r="5" fill="#ffffff"/>
+                            <g id="omni-pupil-right">
+                                <circle cx="57" cy="35.5" r="2.3" fill="#240f42"/>
+                                <circle cx="57.8" cy="34.6" r="0.85" fill="#ffffff"/>
+                            </g>
+                        </g>
+                    </g>
+
+                    <g class="hbot-eyes-happy">
+                        <path d="M 33.5 36.5 Q 39 30.5 44.5 36.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                        <path d="M 51.5 36.5 Q 57 30.5 62.5 36.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                    </g>
+
+                    <g class="hbot-eyes-error">
+                        <path d="M 35 32 L 43 39 M 43 32 L 35 39" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M 53 32 L 61 39 M 61 32 L 53 39" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round"/>
+                    </g>
+
+                    <ellipse cx="22" cy="70" rx="7.5" ry="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="2.3"/>
+                    <ellipse cx="74" cy="70" rx="7.5" ry="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="2.3"/>
+                </svg>
+
+                <div class="carried-chat-prop" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <line x1="8" y1="9" x2="16" y2="9"/>
+                        <line x1="8" y1="13" x2="13" y2="13"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="chat-toggle-btn is-pre-drop" id="chat-toggle-btn" aria-label="Open OmniBot Chat" title="Chat with OmniBot">
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <line x1="8" y1="9" x2="16" y2="9"/>
+            <line x1="8" y1="13" x2="13" y2="13"/>
+        </svg>
+    </button>
+
+    <section class="chatbot-panel" id="chatbot-panel" aria-label="OmniBot Chat Window">
+        <div class="chat-panel-header">
+            <div class="chat-header-meta">
+                <span class="chat-live-dot"></span>
+                <div>
+                    <h3>OmniBot Assistant</h3>
+                    <small>Online · 2D/3D Geometry &amp; Traces</small>
+                </div>
+            </div>
+            <button type="button" class="chat-close-btn" id="chat-close-btn" aria-label="Close Chat">✕</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg bot">
+                Welcome to GeoGebra 2D &amp; 3D Studio! Enter any equation to plot it, rotate in 3D, and slice cross-sections.
+            </div>
+        </div>
+        <form class="chat-input-form" id="chat-form" autocomplete="off">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask about quadric surfaces, traces, or 3D curves..." aria-label="Message">
+            <button type="submit" class="chat-send-btn" id="chat-send-btn" aria-label="Send">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </form>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/geogebra.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

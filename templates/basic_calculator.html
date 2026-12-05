@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Calculator — OmniMath Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/basic_calc.css') }}">
+</head>
+<body class="calc-body">
+
+    <!-- Reverse-Portal Entrance Veil -->
+    <div class="calc-entrance-veil" aria-hidden="true"></div>
+
+    <!-- Curved Purple-to-White Backdrop + Clean Spacetime Gravity Mesh -->
+    <div class="spacetime-stage" aria-hidden="true">
+        <div class="curved-backdrop">
+            <svg class="curved-horizon-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="purpleWaveFill" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="#1e0b3b"/>
+                        <stop offset="48%" stop-color="#3b1866"/>
+                        <stop offset="82%" stop-color="#6d28d9"/>
+                        <stop offset="100%" stop-color="#8b5cf6"/>
+                    </linearGradient>
+                    <linearGradient id="purpleFeatherGlow" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                        <stop offset="60%" stop-color="#a78bfa" stop-opacity="0.24"/>
+                        <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.16"/>
+                    </linearGradient>
+                </defs>
+                <path
+                    d="M 0,0 L 1440,0 L 1440,515 C 1130,525 890,465 620,335 C 365,212 175,112 0,38 Z"
+                    fill="url(#purpleFeatherGlow)"
+                />
+                <path
+                    d="M 0,0 L 1440,0 L 1440,475 C 1140,485 900,425 630,295 C 375,172 180,76 0,8 Z"
+                    fill="url(#purpleWaveFill)"
+                />
+            </svg>
+            <div class="ambient-blend-orb orb-top-left"></div>
+            <div class="ambient-blend-orb orb-mid-curve"></div>
+        </div>
+
+        <!-- Clean Spacetime Lattice Canvas (Zero cursor dots/bubbles) -->
+        <canvas id="spacetime-canvas"></canvas>
+
+        <!-- Subtle Drifting Math Glyphs -->
+        <div class="floating-math-bg" id="floating-math-bg">
+            <span class="f-glyph glyph-on-purple" style="top:15%; left:7%; --d:14s;">+</span>
+            <span class="f-glyph glyph-on-purple" style="top:21%; left:88%; --d:18s;">÷</span>
+            <span class="f-glyph glyph-on-purple" style="top:13%; left:64%; --d:17s;">−</span>
+            <span class="f-glyph glyph-on-white" style="top:72%; left:6%; --d:16s;">√</span>
+            <span class="f-glyph glyph-on-white" style="top:79%; left:91%; --d:15s;">×</span>
+            <span class="f-glyph glyph-on-white" style="top:48%; left:4%; --d:20s;">%</span>
+            <span class="f-glyph glyph-on-white" style="top:86%; left:44%; --d:19s;">φ</span>
+        </div>
+    </div>
+
+    <!-- Frosted Glass Top Navigation Bar -->
+    <header class="calc-topbar">
+        <a href="{{ url_for('calculator') }}" class="glass-nav-btn calc-back-btn">
+            <span aria-hidden="true">←</span>
+            <span>Workspace Hub</span>
+        </a>
+
+        <div class="glass-brand-pill">
+            <span class="brand-pulse"></span>
+            <strong>OmniMath Studio</strong>
+            <span class="brand-sep">·</span>
+            <span>Basic Calculator</span>
+        </div>
+
+        <div class="calc-top-actions">
+            <button type="button" class="glass-nav-btn top-chip-btn" id="replay-bot-btn" title="Replay OmniBot entrance">
+                <span class="chip-icon">↻</span>
+                <span>Replay Bot</span>
+            </button>
+            <button type="button" class="glass-nav-btn top-chip-btn" id="sound-toggle-btn" title="Toggle mechanical key sound">
+                <span class="chip-icon" id="sound-icon">🔊</span>
+                <span id="sound-label">Keys On</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Golden-Ratio Desk Stage (1.618fr Calculator / 1fr Paper Tape) -->
+    <main class="calc-stage">
+
+        <!-- LEFT: 2.5D Tactile Calculator Unit -->
+        <section class="calc-unit-wrap" id="calc-unit-wrap" aria-label="Basic Calculator">
+
+            <div class="calc-chassis" id="calc-chassis">
+
+                <!-- Recessed Glass Display Screen -->
+                <div class="calc-screen" id="calc-screen">
+                    <div class="screen-sweep" aria-hidden="true"></div>
+
+                    <div class="screen-status-row">
+                        <div class="status-badges">
+                            <span class="status-pill mem-pill" id="mem-badge" title="Memory value">M</span>
+                            <span class="status-pill mode-pill">STD · PEMDAS</span>
+                        </div>
+                        <div class="screen-clip-actions">
+                            <button type="button" class="clip-btn" id="paste-btn" title="Paste number from clipboard (Ctrl+V)">
+                                <span id="paste-label">Paste</span>
+                            </button>
+                            <button type="button" class="clip-btn" id="copy-btn" title="Copy result to clipboard">
+                                <span id="copy-label">Copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="screen-expr" id="calc-display-expr" aria-live="off">&nbsp;</div>
+                    <div class="screen-main" id="calc-display-main" aria-live="polite">0</div>
+                    <div class="screen-preview" id="calc-display-preview">&nbsp;</div>
+                </div>
+
+                <!-- Slim Memory & Quick-Utility Strip -->
+                <div class="calc-mem-bar" id="calc-mem-bar">
+                    <button type="button" class="mem-key" data-action="mc" title="Memory Clear">MC</button>
+                    <button type="button" class="mem-key" data-action="mr" title="Memory Recall">MR</button>
+                    <button type="button" class="mem-key" data-action="mplus" title="Add to Memory">M+</button>
+                    <button type="button" class="mem-key" data-action="mminus" title="Subtract from Memory">M−</button>
+                    <button type="button" class="mem-key mem-util" data-action="inv" title="Reciprocal (1/x)">1/x</button>
+                    <button type="button" class="mem-key mem-util" data-action="ans" title="Insert Last Answer">ANS</button>
+                </div>
+
+                <!-- 5x5 Mechanical 2.5D Keypad (with tall hero = key) -->
+                <div class="calc-keypad" id="calc-keypad">
+                    <!-- Row 1 -->
+                    <button type="button" class="k-btn k-clear" data-action="clear" data-key="Escape">C</button>
+                    <button type="button" class="k-btn k-func" data-value="(" data-key="(">(</button>
+                    <button type="button" class="k-btn k-func" data-value=")" data-key=")">)</button>
+                    <button type="button" class="k-btn k-func" data-value="%" data-key="%">%</button>
+                    <button type="button" class="k-btn k-back" data-action="backspace" data-key="Backspace" aria-label="Backspace">⌫</button>
+
+                    <!-- Row 2 -->
+                    <button type="button" class="k-btn k-num" data-value="7" data-key="7">7</button>
+                    <button type="button" class="k-btn k-num" data-value="8" data-key="8">8</button>
+                    <button type="button" class="k-btn k-num" data-value="9" data-key="9">9</button>
+                    <button type="button" class="k-btn k-op" data-value="/" data-key="/">÷</button>
+                    <button type="button" class="k-btn k-func" data-action="sqrt" title="Square Root">√</button>
+
+                    <!-- Row 3 -->
+                    <button type="button" class="k-btn k-num" data-value="4" data-key="4">4</button>
+                    <button type="button" class="k-btn k-num" data-value="5" data-key="5">5</button>
+                    <button type="button" class="k-btn k-num" data-value="6" data-key="6">6</button>
+                    <button type="button" class="k-btn k-op" data-value="*" data-key="*">×</button>
+                    <button type="button" class="k-btn k-func" data-action="square" title="Square (x²)">x²</button>
+
+                    <!-- Row 4 -->
+                    <button type="button" class="k-btn k-num" data-value="1" data-key="1">1</button>
+                    <button type="button" class="k-btn k-num" data-value="2" data-key="2">2</button>
+                    <button type="button" class="k-btn k-num" data-value="3" data-key="3">3</button>
+                    <button type="button" class="k-btn k-op" data-value="-" data-key="-">−</button>
+
+                    <!-- Tall Hero Equals Button -->
+                    <button type="button" class="k-btn k-equals" data-action="equals" data-key="Enter" aria-label="Equals">=</button>
+
+                    <!-- Row 5 -->
+                    <button type="button" class="k-btn k-func" data-action="negate" title="Toggle Sign">±</button>
+                    <button type="button" class="k-btn k-num" data-value="0" data-key="0">0</button>
+                    <button type="button" class="k-btn k-num" data-value="." data-key=".">.</button>
+                    <button type="button" class="k-btn k-op" data-value="+" data-key="+">+</button>
+                </div>
+            </div>
+
+            <div class="calc-desk-shadow" aria-hidden="true"></div>
+        </section>
+
+        <!-- RIGHT: Studio Paper Tape -->
+        <aside class="tape-panel" aria-label="Calculation History Tape">
+            <div class="tape-header">
+                <div class="tape-title-wrap">
+                    <span class="tape-dot"></span>
+                    <h2>Calculation Tape</h2>
+                    <span class="tape-count" id="tape-count">0</span>
+                </div>
+                <button type="button" class="tape-clear-btn" id="tape-clear-btn" title="Clear tape">Clear</button>
+            </div>
+
+            <div class="tape-body" id="tape-list">
+                <div class="tape-empty" id="tape-empty">
+                    <div class="tape-empty-icon">∑</div>
+                    <p>Your printed calculation slips will slide in here.</p>
+                    <span>Click any result to reuse it instantly.</span>
+                </div>
+            </div>
+
+            <div class="tape-footer">
+                <span class="kbd-hint"><kbd>0-9</kbd> <kbd>+ − * /</kbd> <kbd>Enter</kbd> <kbd>Ctrl+V</kbd></span>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- =========================================================
+         2.5D Side Dimensional Portal & Exact Hub OmniBot Stage
+    ========================================================== -->
+    <div class="omni-stage" id="omni-stage">
+        <!-- Side Portal Doorway -->
+        <div class="omni-portal" id="omni-portal" aria-hidden="true">
+            <div class="portal-light-beam"></div>
+            <div class="portal-frame">
+                <div class="portal-core"></div>
+                <div class="portal-door"></div>
+            </div>
+        </div>
+
+        <!-- Exact Hub-Identical OmniBot Character -->
+        <div
+            class="omnibot-actor is-carrying pose-side-angle"
+            id="omnibot-actor"
+            role="button"
+            tabindex="0"
+            title="Click OmniBot for a math tip!"
+            aria-label="OmniBot Interactive Assistant"
+        >
+            <div class="omnibot-speech" id="omnibot-speech" role="status" aria-live="polite"></div>
+
+            <div class="omnibot-rig" id="omnibot-rig">
+                <svg viewBox="0 0 96 96" class="omnibot-svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hubBotShell" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#ede9fe"/>
+                        </linearGradient>
+                        <linearGradient id="hubBotVisor" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2e1065"/>
+                            <stop offset="100%" stop-color="#170736"/>
+                        </linearGradient>
+                        <radialGradient id="hubBotAura" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+                            <stop offset="70%" stop-color="#8b5cf6" stop-opacity="0.12"/>
+                            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Soft Purple Ambient Shadow Underneath (Exact Hub Look) -->
+                    <ellipse class="hbot-shadow" cx="48" cy="89" rx="23" ry="5.5" fill="url(#hubBotAura)"/>
+
+                    <!-- Antenna (Purple Stem + Round Purple Ball) -->
+                    <line x1="48" y1="15" x2="48" y2="6.5" stroke="#4c1d95" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="48" cy="5.5" r="4.5" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5" class="hbot-antenna-tip"/>
+
+                    <!-- Compact Rounded Torso + Purple Core -->
+                    <rect x="29" y="57" width="38" height="22" rx="10" fill="url(#hubBotShell)" stroke="#4c1d95" stroke-width="2.4"/>
+                    <circle cx="48" cy="68" r="4.6" fill="#6d28d9" class="hbot-chest-core"/>
+
+                    <!-- Head Shell, Side Ears & Dark Purple Visor -->
+                    <g class="hbot-head-group">
+                        <rect x="19" y="14" width="58" height="43" rx="15" fill="url(#hubBotShell)" stroke="#4c1d95" stroke-width="2.5"/>
+                        <rect class="hbot-ear-left" x="12" y="27" width="7" height="16" rx="3.5" fill="#5b21b6" stroke="#4c1d95" stroke-width="1.5"/>
+                        <rect class="hbot-ear-right" x="77" y="27" width="7" height="16" rx="3.5" fill="#5b21b6" stroke="#4c1d95" stroke-width="1.5"/>
+
+                        <!-- Dark Purple Visor Screen -->
+                        <rect class="hbot-visor" x="26" y="22" width="44" height="27" rx="9.5" fill="url(#hubBotVisor)"/>
+
+                        <!-- Exact Hub Eyes: White Sclera Circles + Dark Purple Cursor-Tracking Pupils -->
+                        <g class="hbot-eyes-normal" id="omni-eyes-normal">
+                            <!-- Left Eye -->
+                            <g class="hbot-eye-unit">
+                                <circle cx="39" cy="35.5" r="5" fill="#ffffff" class="hbot-eye-sclera"/>
+                                <g class="hbot-pupil-group" id="omni-pupil-left">
+                                    <circle cx="39" cy="35.5" r="2.3" fill="#240f42"/>
+                                    <circle cx="39.8" cy="34.6" r="0.85" fill="#ffffff"/>
+                                </g>
+                            </g>
+
+                            <!-- Right Eye -->
+                            <g class="hbot-eye-unit">
+                                <circle cx="57" cy="35.5" r="5" fill="#ffffff" class="hbot-eye-sclera"/>
+                                <g class="hbot-pupil-group" id="omni-pupil-right">
+                                    <circle cx="57" cy="35.5" r="2.3" fill="#240f42"/>
+                                    <circle cx="57.8" cy="34.6" r="0.85" fill="#ffffff"/>
+                                </g>
+                            </g>
+                        </g>
+
+                        <!-- Happy Crescent Eyes (^ ^) -->
+                        <g class="hbot-eyes-happy">
+                            <path d="M34.5 36.5 Q39 31 43.5 36.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                            <path d="M52.5 36.5 Q57 31 61.5 36.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                        </g>
+
+                        <!-- Dizzy Error Eyes (X X) -->
+                        <g class="hbot-eyes-error">
+                            <path d="M35.5 32 L42.5 39 M42.5 32 L35.5 39" stroke="#f472b6" stroke-width="2.7" stroke-linecap="round"/>
+                            <path d="M53.5 32 L60.5 39 M60.5 32 L53.5 39" stroke="#f472b6" stroke-width="2.7" stroke-linecap="round"/>
+                        </g>
+                    </g>
+
+                    <!-- Two Cute White Paws on the Sides (Exact Hub Design) -->
+                    <g class="hbot-paw-left">
+                        <ellipse cx="22" cy="70" rx="7.5" ry="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="2.3"/>
+                    </g>
+                    <g class="hbot-paw-right">
+                        <ellipse cx="74" cy="70" rx="7.5" ry="5.5" fill="#ffffff" stroke="#4c1d95" stroke-width="2.3"/>
+                    </g>
+                </svg>
+
+                <!-- Carried Chat Icon Prop (Identical to Hub Chat Widget) -->
+                <div class="carried-chat-prop" id="carried-chat-prop" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        <line x1="8" y1="9" x2="16" y2="9"/>
+                        <line x1="8" y1="13" x2="13" y2="13"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         Exact Hub Floating Chat Widget Button & Panel
+    ========================================================== -->
+    <button
+        type="button"
+        class="chat-toggle-btn is-pre-drop"
+        id="chat-toggle-btn"
+        aria-label="Open OmniBot Chat"
+        title="Chat with OmniBot"
+    >
+        <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <line x1="8" y1="9" x2="16" y2="9"/>
+            <line x1="8" y1="13" x2="13" y2="13"/>
+        </svg>
+    </button>
+
+    <section class="chatbot-panel" id="chatbot-panel" aria-label="OmniBot Chat Window">
+        <div class="chat-panel-header">
+            <div class="chat-header-meta">
+                <span class="chat-live-dot"></span>
+                <div>
+                    <h3>OmniBot Assistant</h3>
+                    <small>Online · Math Studio Helper</small>
+                </div>
+            </div>
+            <button type="button" class="chat-close-btn" id="chat-close-btn" aria-label="Close Chat">✕</button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg bot">
+                Hey there! Ask me anything about your calculations!
+            </div>
+        </div>
+
+        <form class="chat-input-form" id="chat-form" autocomplete="off">
+            <input
+                type="text"
+                class="chat-input"
+                id="chat-input"
+                placeholder="Ask OmniBot a math question..."
+                aria-label="Message"
+            >
+            <button type="submit" class="chat-send-btn" id="chat-send-btn" aria-label="Send">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </form>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/basic_calc.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

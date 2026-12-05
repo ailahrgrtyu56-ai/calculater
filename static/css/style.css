@@ -1,0 +1,412 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+    --purple-darkest: #140328;
+    --purple-deep: #2a0854;
+    --purple-royal: #4c1d95;
+    --purple-vivid: #7c3aed;
+    --white-pure: #ffffff;
+    --white-soft: #f5f2ff;
+
+    /* Dynamic lighting CSS variables updated in real-time by bulb_physics.js */
+    --btn-shadow-x: 0px;
+    --btn-shadow-y: 18px;
+    --btn-glow-x: 50%;
+    --btn-glow-y: 0%;
+    --btn-light-alpha: 0.85;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.landing-body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #05020b;
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* =========================================================
+   SPLIT ROOM ARCHITECTURE (DEEP PURPLE & WHITE)
+   ========================================================= */
+.split-room {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    z-index: 1;
+}
+
+.room-wall {
+    flex: 1;
+    position: relative;
+}
+
+.wall-purple {
+    background:
+        radial-gradient(circle at 75% 35%, rgba(124, 58, 237, 0.28) 0%, transparent 65%),
+        linear-gradient(155deg, #1b0536 0%, #2e0a59 48%, #43147a 100%);
+}
+
+.wall-white {
+    background:
+        radial-gradient(circle at 25% 35%, #ffffff 0%, #f5f0ff 60%, #e9e2f8 100%);
+}
+
+/* Subtle architectural seam between the two walls */
+.room-seam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.05),
+        rgba(255, 255, 255, 0.25) 45%,
+        rgba(30, 10, 60, 0.22) 100%
+    );
+}
+
+/* Subtle floor depth gradient for 3D room realism */
+.room-floor-shadow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24vh;
+    background: linear-gradient(to top, rgba(12, 4, 24, 0.35), transparent);
+    pointer-events: none;
+}
+
+/* =========================================================
+   CENTER STAGE: PRESS ME BUTTON WITH DYNAMIC LIGHTING
+   ========================================================= */
+.center-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 15vh;
+    pointer-events: none;
+}
+
+.press-me-btn {
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    padding: 20px 58px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    background: linear-gradient(135deg, #2a0854 0%, #4c1d95 52%, #240747 100%);
+    cursor: pointer;
+    box-shadow:
+        var(--btn-shadow-x) var(--btn-shadow-y) 38px rgba(4, 1, 12, 0.78),
+        0 0 28px rgba(139, 92, 246, calc(0.35 * var(--btn-light-alpha))),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+/* Real-time specular light reflection following the bulb */
+.btn-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle 120px at var(--btn-glow-x) var(--btn-glow-y),
+        rgba(255, 247, 200, calc(0.42 * var(--btn-light-alpha))),
+        transparent 72%
+    );
+    pointer-events: none;
+}
+
+.btn-text {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.press-me-btn:hover {
+    transform: translateY(-3px) scale(1.045);
+    border-color: rgba(254, 240, 138, 0.85);
+}
+
+.press-me-btn:active {
+    transform: translateY(1px) scale(0.97);
+}
+
+/* =========================================================
+   LIGHTING & BULB CANVAS LAYER
+   ========================================================= */
+#lighting-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* =========================================================
+   SIDE CHATBOT TOGGLE & DRAWER
+   ========================================================= */
+.chat-toggle-btn {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 20;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(216, 180, 254, 0.55);
+    background: linear-gradient(145deg, #2a0854 0%, #5b21b6 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+        0 10px 30px rgba(8, 2, 20, 0.75),
+        0 0 22px rgba(124, 58, 237, 0.45);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.chat-toggle-btn:hover {
+    transform: translateY(-4px) scale(1.07);
+    box-shadow:
+        0 14px 36px rgba(8, 2, 20, 0.85),
+        0 0 32px rgba(167, 139, 250, 0.75);
+}
+
+.chat-svg {
+    width: 26px;
+    height: 26px;
+}
+
+.chatbot-panel {
+    position: fixed;
+    right: 28px;
+    bottom: 102px;
+    width: 375px;
+    max-width: calc(100vw - 40px);
+    height: 510px;
+    max-height: calc(100vh - 130px);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1.5px solid rgba(109, 40, 217, 0.45);
+    box-shadow: 0 24px 64px rgba(8, 2, 20, 0.82);
+    transform-origin: bottom right;
+    transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chatbot-panel.hidden {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+    pointer-events: none;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #1b0536 0%, #4c1d95 100%);
+    color: #ffffff;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px #34d399;
+}
+
+.chat-header h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.chat-header small {
+    font-size: 0.75rem;
+    color: #ddd6fe;
+}
+
+.chat-close-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #ffffff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s ease;
+}
+
+.chat-close-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: #faf7ff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #d8b4fe;
+    border-radius: 999px;
+}
+
+.msg {
+    max-width: 86%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.87rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    animation: msgIn 0.2s ease-out;
+}
+
+@keyframes msgIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.msg.bot {
+    align-self: flex-start;
+    background: #ffffff;
+    color: #1e1b4b;
+    border: 1px solid #e9d5ff;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(76, 29, 149, 0.06);
+}
+
+.msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #3b0764 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+}
+
+.msg code {
+    background: #f3e8ff;
+    color: #4c1d95;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    font-family: 'Consolas', monospace;
+}
+
+.chat-quick-menu {
+    padding: 9px 12px;
+    background: #f5f0ff;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-top: 1px solid #e9d5ff;
+}
+
+.quick-chip {
+    background: #ffffff;
+    color: #3b0764;
+    border: 1px solid #c4b5fd;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.quick-chip:hover {
+    background: #4c1d95;
+    border-color: #4c1d95;
+    color: #ffffff;
+}
+
+.chat-input-area {
+    display: flex;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-top: 1px solid #ede9fe;
+    gap: 8px;
+}
+
+.chat-input-area input {
+    flex: 1;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: #1e1b4b;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.chat-input-area input:focus {
+    border-color: #6d28d9;
+}
+
+.chat-input-area button {
+    background: linear-gradient(135deg, #3b0764 0%, #6d28d9 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.chat-input-area button:hover {
+    opacity: 0.9;
+}

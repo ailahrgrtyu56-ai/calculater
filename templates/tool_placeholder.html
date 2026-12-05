@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tool_name }} — OmniMath Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hub.css') }}">
+</head>
+<body class="hub-body placeholder-body">
+    <div class="hub-room" aria-hidden="true">
+        <div class="hub-wall-purple"></div>
+        <div class="hub-wall-white"></div>
+        <div class="hub-seam"></div>
+        <div class="hub-floor"></div>
+        <div class="hub-ambient-ceiling"></div>
+    </div>
+
+    <header class="hub-topbar">
+        <a href="{{ url_for('calculator') }}" class="hub-back-btn">
+            <span class="back-arrow">←</span>
+            <span>Back to Hub</span>
+        </a>
+        <div class="hub-brand">
+            <span class="brand-dot"></span>
+            <span class="brand-name">OmniMath <strong>Studio</strong></span>
+        </div>
+        <div class="hub-ratio-badge">φ 1.618</div>
+    </header>
+
+    <main class="placeholder-stage">
+        <div class="placeholder-card">
+            <span class="placeholder-badge">{{ tool_badge }}</span>
+            <h1>{{ tool_name }}</h1>
+            <p>{{ tool_desc }}</p>
+            <a href="{{ url_for('calculator') }}" class="placeholder-return">← Return to Workspace Hub</a>
+        </div>
+    </main>
+</body>
+</html>

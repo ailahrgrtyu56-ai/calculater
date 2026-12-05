@@ -1,0 +1,802 @@
+/* =========================================================
+   OmniMath Studio — Workspace Hub (Golden Ratio + 2.5D UI)
+   ========================================================= */
+
+:root {
+    /* Golden Ratio & Fibonacci Scale */
+    --phi: 1.618;
+    --split-purple: 38.2%;
+    --split-white: 61.8%;
+    --fib-1: 13px;
+    --fib-2: 21px;
+    --fib-3: 34px;
+    --fib-4: 55px;
+
+    /* Palette matching Landing Page */
+    --purple-deep: #240f42;
+    --purple-mid: #3b1866;
+    --purple-accent: #6d28d9;
+    --purple-glow: #8b5cf6;
+    --lilac-soft: #ede9fe;
+    --lilac-rim: #cfc2ee;
+    --white-pure: #ffffff;
+    --white-surface: #fbfaff;
+    --ink-dark: #1d0e36;
+    --ink-muted: #5d4e78;
+
+    /* Real-time cursor coords for subtle grid reveal */
+    --cursor-x: 50vw;
+    --cursor-y: 35vh;
+    --cursor-active: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.hub-body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink-dark);
+    background: var(--white-pure);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ---------- Golden Ratio 2.5D Room Architecture ---------- */
+.hub-room {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.hub-wall-purple {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--split-purple);
+    height: 100%;
+    z-index: 1;
+    background:
+        radial-gradient(circle at 18% 15%, rgba(139, 92, 246, 0.16) 0%, transparent 52%),
+        linear-gradient(155deg, #2b1250 0%, #1c0b36 100%);
+}
+
+.hub-wall-white {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--split-white);
+    height: 100%;
+    z-index: 1;
+    background:
+        radial-gradient(circle at 82% 14%, rgba(139, 92, 246, 0.08) 0%, transparent 48%),
+        linear-gradient(160deg, #ffffff 0%, #f6f2ff 100%);
+}
+
+/* Ultra-subtle static math dot pattern on the white wall so it never feels empty */
+.hub-wall-white::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(109, 40, 217, 0.085) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+}
+
+/* Interactive tight Math Dot-Grid illuminated ONLY in a small radius around the cursor */
+.hub-room::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-image: radial-gradient(rgba(124, 58, 237, 0.34) 1.35px, transparent 1.35px);
+    background-size: 26px 26px;
+    opacity: var(--cursor-active);
+    transition: opacity 0.28s ease;
+    mask-image: radial-gradient(
+        155px circle at var(--cursor-x) var(--cursor-y),
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.38) 52%,
+        transparent 100%
+    );
+    -webkit-mask-image: radial-gradient(
+        155px circle at var(--cursor-x) var(--cursor-y),
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.38) 52%,
+        transparent 100%
+    );
+}
+
+/* Architectural Golden Ratio seam with gentle 2.5D shadow onto the white wall */
+.hub-seam {
+    position: absolute;
+    top: 0;
+    left: var(--split-purple);
+    width: 2px;
+    height: 100%;
+    z-index: 4;
+    background: linear-gradient(
+        to bottom,
+        rgba(167, 139, 250, 0.45),
+        rgba(109, 40, 217, 0.18) 55%,
+        rgba(36, 15, 66, 0.1)
+    );
+    box-shadow: 10px 0 28px rgba(36, 15, 66, 0.1);
+}
+
+/* Subtle 2.5D horizon floor */
+.hub-floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22vh;
+    z-index: 3;
+    border-top: 1px solid rgba(109, 40, 217, 0.06);
+    background: linear-gradient(
+        to bottom,
+        rgba(36, 15, 66, 0.01) 0%,
+        rgba(36, 15, 66, 0.045) 55%,
+        rgba(36, 15, 66, 0.11) 100%
+    );
+}
+
+/* Soft Ambient Ceiling Light */
+.hub-ambient-ceiling {
+    position: absolute;
+    top: -150px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72vw;
+    height: 310px;
+    z-index: 2;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(167, 139, 250, 0.18) 0%,
+        rgba(255, 255, 255, 0.08) 45%,
+        rgba(255, 255, 255, 0) 75%
+    );
+    filter: blur(12px);
+}
+
+/* Tight, Refined Cursor Spotlight (much smaller & subtler) */
+.hub-cursor-light {
+    position: absolute;
+    z-index: 3;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    opacity: var(--cursor-active);
+    background: radial-gradient(
+        circle,
+        rgba(167, 139, 250, 0.14) 0%,
+        rgba(124, 58, 237, 0.055) 44%,
+        rgba(124, 58, 237, 0) 70%
+    );
+    transform: translate(-50%, -50%);
+    left: var(--cursor-x);
+    top: var(--cursor-y);
+    transition: opacity 0.28s ease;
+    will-change: left, top;
+}
+
+/* ---------- Top Navigation ---------- */
+.hub-topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--fib-2) var(--fib-3);
+    max-width: 1220px;
+    margin: 0 auto;
+}
+
+.hub-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.hub-back-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateX(-3px);
+}
+
+.hub-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(109, 40, 217, 0.14);
+    box-shadow: 0 8px 24px rgba(36, 15, 66, 0.08);
+    font-size: 15px;
+    color: var(--ink-dark);
+}
+
+.brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--purple-accent);
+    box-shadow: 0 0 10px rgba(109, 40, 217, 0.7);
+}
+
+.hub-ratio-badge {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--lilac-soft);
+    color: var(--purple-mid);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(109, 40, 217, 0.16);
+}
+
+/* ---------- Main Stage & Header ---------- */
+.hub-stage {
+    position: relative;
+    z-index: 10;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--fib-1) var(--fib-3) 95px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hub-header {
+    text-align: center;
+    margin-bottom: var(--fib-3);
+    padding: 14px 28px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(109, 40, 217, 0.12);
+    box-shadow: 0 14px 34px rgba(36, 15, 66, 0.08);
+    backdrop-filter: blur(10px);
+}
+
+.hub-eyebrow {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--purple-accent);
+}
+
+.hub-title {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 3.2vw, 34px);
+    font-weight: 800;
+    color: var(--ink-dark);
+    letter-spacing: -0.02em;
+}
+
+.hub-subtitle {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-muted);
+}
+
+/* ---------- 2x2 Golden Ratio Cards Grid ---------- */
+.hub-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fib-3);
+}
+
+.card-slot {
+    position: relative;
+    perspective: 1000px;
+    animation: cardFloatIdle 5.2s ease-in-out infinite;
+}
+
+.card-slot:nth-child(2) { animation-delay: -1.3s; }
+.card-slot:nth-child(3) { animation-delay: -2.6s; }
+.card-slot:nth-child(4) { animation-delay: -3.9s; }
+
+@keyframes cardFloatIdle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+/* Dynamic 2.5D Floor Shadow beneath each floating card */
+.card-floor-shadow {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -20px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(31, 13, 58, 0.28) 0%,
+        rgba(31, 13, 58, 0.08) 55%,
+        rgba(31, 13, 58, 0) 78%
+    );
+    transform: translate3d(var(--shadow-x, 0px), var(--shadow-y, 0px), 0);
+    transition: transform 0.22s ease, opacity 0.22s ease, filter 0.22s ease;
+    pointer-events: none;
+}
+
+.card-slot:hover .card-floor-shadow {
+    opacity: 0.75;
+    filter: blur(3px);
+}
+
+/* Floating 2.5D Card (Golden Ratio 1.618 : 1) */
+.hub-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.618 / 1;
+    min-height: 215px;
+    padding: var(--fib-2) 26px;
+    border-radius: 22px;
+    border: 1.5px solid rgba(109, 40, 217, 0.16);
+    background: linear-gradient(155deg, #ffffff 0%, #f8f5ff 100%);
+    color: var(--ink-dark);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    /* Extruded 2.5D thickness like CALCULATE ME button */
+    box-shadow:
+        0 8px 0 #d9cdf2,
+        0 10px 0 #bfaee8,
+        0 18px 34px rgba(36, 15, 66, 0.14);
+    transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease;
+}
+
+.hub-card:hover {
+    border-color: rgba(109, 40, 217, 0.45);
+    box-shadow:
+        0 12px 0 #d3c4f0,
+        0 14px 0 #b19ae5,
+        0 26px 46px rgba(76, 29, 149, 0.22);
+}
+
+/* Tighter, cleaner specular light sheen following cursor inside card */
+.card-specular {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle 155px at var(--mx, 50%) var(--my, 30%),
+        rgba(167, 139, 250, 0.18),
+        rgba(255, 255, 255, 0) 68%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.hub-card:hover .card-specular {
+    opacity: 1;
+}
+
+/* Portal glow ring when bot presses the card */
+.card-portal-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.75) 0%, rgba(109, 40, 217, 0.2) 55%, transparent 72%);
+    border: 3px solid rgba(139, 92, 246, 0.85);
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Physical Press state triggered by OmniBot */
+.hub-card.is-pressed {
+    transform: translateY(9px) scale(0.985) !important;
+    box-shadow:
+        0 2px 0 #d9cdf2,
+        0 3px 0 #bfaee8,
+        0 6px 14px rgba(36, 15, 66, 0.2) !important;
+}
+
+.hub-card.is-portal .card-portal-ring {
+    animation: portalPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes portalPulse {
+    0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(16);
+    }
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+}
+
+.card-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #f3eeff, #e6dcff);
+    border: 1px solid rgba(109, 40, 217, 0.2);
+    color: var(--purple-accent);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 4px 10px rgba(109, 40, 217, 0.12);
+    transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.hub-card:hover .card-icon-box {
+    transform: translateY(-2px) scale(1.06);
+    background: linear-gradient(145deg, #6d28d9, #4c1d95);
+    color: #ffffff;
+}
+
+.card-icon-box svg {
+    width: 24px;
+    height: 24px;
+}
+
+.math-glyph {
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.math-glyph-sm {
+    font-size: 16px;
+    letter-spacing: -0.02em;
+}
+
+.card-index {
+    font-size: 13px;
+    font-weight: 800;
+    color: rgba(109, 40, 217, 0.38);
+    letter-spacing: 0.08em;
+}
+
+.card-content {
+    position: relative;
+    z-index: 2;
+    margin: 10px 0;
+}
+
+.card-content h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    letter-spacing: -0.01em;
+}
+
+.card-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.48;
+    color: var(--ink-muted);
+}
+
+.card-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(109, 40, 217, 0.1);
+}
+
+.card-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple-accent);
+    background: var(--lilac-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.card-go {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--purple-mid);
+    transition: transform 0.2s ease;
+}
+
+.hub-card:hover .card-go {
+    transform: translateX(4px);
+}
+
+/* ---------- 2.5D Standing OmniBot Actor ---------- */
+.omni-bot-actor {
+    position: fixed;
+    right: 98px;
+    bottom: 24px;
+    width: 78px;
+    z-index: 60;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+}
+
+.bot-speech {
+    position: absolute;
+    bottom: 98px;
+    white-space: nowrap;
+    padding: 7px 13px;
+    border-radius: 14px;
+    background: var(--purple-deep);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 22px rgba(36, 15, 66, 0.24);
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bot-speech::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 10px;
+    height: 10px;
+    background: var(--purple-deep);
+}
+
+.omni-bot-actor.show-speech .bot-speech {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.bot-body-wrap {
+    width: 76px;
+    height: 88px;
+    animation: botIdleBob 2.6s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+.bot-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 10px rgba(36, 15, 66, 0.16));
+}
+
+.bot-antenna-tip {
+    animation: antennaPulse 2s ease-in-out infinite;
+}
+
+.bot-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: botBlink 4.2s infinite;
+}
+
+.bot-floor-shadow {
+    width: 52px;
+    height: 11px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(36, 15, 66, 0.34), rgba(36, 15, 66, 0) 72%);
+    animation: botShadowIdle 2.6s ease-in-out infinite;
+}
+
+/* Bot Motion States */
+.omni-bot-actor.state-running .bot-body-wrap {
+    animation: botRunHop 0.18s ease-in-out infinite alternate;
+}
+
+.omni-bot-actor.state-stomping .bot-body-wrap {
+    animation: botStomp 0.24s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+
+.omni-bot-actor.state-diving .bot-body-wrap {
+    animation: botDive 0.32s cubic-bezier(0.55, 0.05, 0.68, 0.53) forwards;
+}
+
+.omni-bot-actor.state-diving .bot-floor-shadow {
+    opacity: 0;
+}
+
+@keyframes botIdleBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes botShadowIdle {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(0.84); opacity: 0.55; }
+}
+
+@keyframes antennaPulse {
+    0%, 100% { fill: #a78bfa; }
+    50% { fill: #6d28d9; }
+}
+
+@keyframes botBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+}
+
+@keyframes botRunHop {
+    0% { transform: translateY(0) rotate(-7deg); }
+    100% { transform: translateY(-13px) rotate(7deg); }
+}
+
+@keyframes botStomp {
+    0% { transform: translateY(-20px) scale(1.06, 0.96); }
+    65% { transform: translateY(8px) scale(1.16, 0.82); }
+    100% { transform: translateY(2px) scale(1, 1); }
+}
+
+@keyframes botDive {
+    0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    35% { transform: translateY(-16px) scale(1.08) rotate(-18deg); opacity: 1; }
+    100% { transform: translateY(14px) scale(0.05) rotate(240deg); opacity: 0; }
+}
+
+/* ---------- Portal Full-Screen Expansion Overlay ---------- */
+.portal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), #ffffff 0%, #ede9fe 35%, #3b1866 100%);
+    clip-path: circle(0% at var(--px, 50%) var(--py, 50%));
+    opacity: 0;
+    transition: clip-path 0.42s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.16s ease;
+}
+
+.portal-overlay.active {
+    opacity: 1;
+    clip-path: circle(150% at var(--px, 50%) var(--py, 50%));
+}
+
+/* Keep chatbot toggle & panel above the hub stage */
+.hub-body .chat-toggle-btn {
+    z-index: 100;
+}
+
+.hub-body .chatbot-panel {
+    z-index: 110;
+}
+
+/* ---------- Placeholder Tool Page (Temporary for Phase 1) ---------- */
+.placeholder-stage {
+    position: relative;
+    z-index: 10;
+    min-height: calc(100vh - 90px);
+    display: grid;
+    place-items: center;
+    padding: var(--fib-3);
+}
+
+.placeholder-card {
+    max-width: 560px;
+    width: 100%;
+    padding: 40px 36px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid rgba(109, 40, 217, 0.18);
+    box-shadow:
+        0 10px 0 #d9cdf2,
+        0 24px 50px rgba(36, 15, 66, 0.16);
+    text-align: center;
+}
+
+.placeholder-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--lilac-soft);
+    color: var(--purple-accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+}
+
+.placeholder-card h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    color: var(--ink-dark);
+}
+
+.placeholder-card p {
+    margin: 0 0 26px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+}
+
+.placeholder-return {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 14px;
+    background: var(--purple-accent);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 5px 0 #4c1d95;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.placeholder-return:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #4c1d95;
+}
+
+/* ---------- Responsive Adjustments ---------- */
+@media (max-width: 780px) {
+    .hub-grid {
+        grid-template-columns: 1fr;
+        gap: var(--fib-2);
+    }
+
+    .hub-card {
+        aspect-ratio: auto;
+        min-height: 180px;
+    }
+
+    .hub-wall-purple {
+        width: 100%;
+        height: 28%;
+    }
+
+    .hub-wall-white {
+        width: 100%;
+        height: 72%;
+        top: 28%;
+    }
+
+    .hub-seam {
+        top: 28%;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        box-shadow: 0 10px 24px rgba(36, 15, 66, 0.1);
+    }
+
+    .omni-bot-actor {
+        right: 84px;
+        bottom: 18px;
+        transform: scale(0.86);
+    }
+}
